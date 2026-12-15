@@ -1,0 +1,22 @@
+{
+  "ssh": {
+    "ubuntu_user": "ubuntu",
+    "source": "192.0.2.14/32"
+  },
+  "tailscale": {
+    "routes": ["10.44.0.0/24", "192.168.50.0/24"],
+    "exit_node": true
+  },
+  "cloudflare": {
+    "account_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "tunnel_id": "12345678-1234-4234-8234-123456789abc",
+    "team": "example",
+    "ingress": [
+      {
+        "hostname": "grafana.example.com",
+        "service": "http://127.0.0.1:3000",
+        "aud": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      }
+    ]
+  }
+}

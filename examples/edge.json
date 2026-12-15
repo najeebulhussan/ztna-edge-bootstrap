@@ -1,0 +1,11 @@
+{
+  "ssh": {
+    "ubuntu_user": "ubuntu",
+    "source": "192.0.2.14/32"
+  },
+  "tailscale": {
+    "routes": [],
+    "exit_node": false
+  },
+  "cloudflare": null
+}

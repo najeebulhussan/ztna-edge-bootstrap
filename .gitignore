@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env*
+*.token
+*.key
+*.pem
+*.bak
+*.log
+*.local.json
+/edge.json
+state/
+secrets/

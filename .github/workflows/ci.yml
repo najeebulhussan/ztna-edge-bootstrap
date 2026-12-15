@@ -1,0 +1,36 @@
+name: Verify
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  offline:
+    name: Offline tests on ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - name: Validate config and simulate the Cloudflare API
+        run: python -m unittest discover -s tests -v
+      - name: Check Bash, OpenSSH and mocked host commands
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          bash -n bootstrap.sh
+          bash -n lib/ubuntu.sh
+          shellcheck -x --severity=error bootstrap.sh lib/ubuntu.sh tests/ubuntu.sh
+          bash tests/ubuntu.sh
+      - name: Check Windows PowerShell and mock firewall rules
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: .\tests\windows.ps1
