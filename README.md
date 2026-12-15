@@ -17,7 +17,7 @@ flowchart TB
   D -->|"Loopback"| W["Web app or Docker port"]
 ```
 
-[Fleet audit](docs/fleet-audit.md) · [Deployment and recovery](docs/deployment.md) · [Security](SECURITY.md) · [Test runs](https://github.com/najeebulhussan/ztna-edge-bootstrap/actions)
+[Change history](docs/history.md) · [Fleet audit](docs/fleet-audit.md) · [Deployment and recovery](docs/deployment.md) · [Security](SECURITY.md) · [Test runs](https://github.com/najeebulhussan/ztna-edge-bootstrap/actions)
 
 ## Try the preview
 
@@ -43,6 +43,18 @@ OTHER  http_status:404 | preserve unrelated rules | DNS unchanged
 ```
 
 [Basic profile](examples/edge.json) enrolls in Tailscale without advertising routes. [Gateway profile](examples/gateway.json) demonstrates both routing options and a protected web application. Example addresses, IDs and audience tags are placeholders. Apply rejects the example SSH networks.
+
+## Track what changed after deployment
+
+Open an interactive history of **14 simulated audits across 12 servers**. Select any audit to review the configuration at that point, then open a finding to see when it first appeared and whether it returned after a fix.
+
+```bash
+python3 -IB audit.py demo --history --html changes.history.html
+```
+
+A missing report cannot close an earlier finding. The history view separates confirmed fixes from unavailable evidence and flags repeated snapshots. Export the filtered table as CSV, produce a Markdown handover or use the JSON output in a deployment gate.
+
+[Archive and compare real audits](docs/history.md)
 
 ## Find drift across a fleet
 

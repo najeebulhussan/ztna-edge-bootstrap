@@ -196,7 +196,7 @@ def build(expected, reports, now, hours=24, trust="unsigned"):
             "nodes": rows}
 
 
-def demo(now):
+def demo_inputs(now):
     """Synthetic fixtures pass through the same policy and freshness comparisons as fleet data."""
     gateway = edge.validate(read_json(Path(__file__).resolve().parents[1] / "examples/gateway.json"))
     basic = dict(gateway, cloudflare=None)
@@ -225,4 +225,9 @@ def demo(now):
             checks.update(connector="skip", ingress="skip")
         checks.update(overrides)
         reports[node] = snapshot(node, platform, cfg, checks, now - timedelta(minutes=age))
+    return expected, reports
+
+
+def demo(now):
+    expected, reports = demo_inputs(now)
     return build(expected, reports, now, trust="demo")

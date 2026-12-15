@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<title>Fleet changes · ZTNA Edge</title>
+<style>
+:root{--bg:#f1f5f6;--panel:#fff;--ink:#112d39;--sub:#506774;--line:#dee7e9;--nav:#0c2935;--accent:#087668;--mint:#62e2bb;--red:#ff8d80;--amber:#f9c373;--mono:ui-monospace,"Cascadia Mono",Consolas,monospace}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);font:14px/1.5 "Segoe UI",system-ui,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+h1,h2,h3,p{margin:0}
+button,select,input{font:inherit;color:inherit}
+button,select{cursor:pointer}
+button{background:none;border:0;padding:0;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button,select,input{transition:background .18s,color .18s,border-color .18s,box-shadow .18s}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #279a93;outline-offset:3px}
+button:disabled{opacity:.45;cursor:default}
+svg{display:block;flex:none}
+.wrap{width:min(1280px,93%);margin:auto}
+.flex,.between,.brand,.tools,.tabs,.legend,.pill,.metric,.label,.pair,.host,.search{display:flex;gap:10px;align-items:center}
+.between,.metric{justify-content:space-between}
+header{background:var(--nav);color:white}
+header>.wrap{min-height:66px}
+.brand{font-size:18px;font-weight:670;letter-spacing:-.5px}
+.brand span{font-size:13px;font-weight:450;letter-spacing:0;color:#b8ccd3;border-left:1px solid #45606a;margin-left:7px;padding-left:17px}
+.trust,.eyebrow,th,.flag{font:600 11px/1.35 var(--mono);text-transform:uppercase;letter-spacing:1px}
+.trust,.flag{display:inline-flex;align-items:center;border-radius:5px;padding:6px 9px;color:#a4f7dc;background:#1b4450;gap:7px}
+.trust:before,.dot{display:inline-block;content:"";width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
+.head{margin:31px 0 24px;align-items:flex-end;flex-wrap:wrap;gap:16px}
+h1{font-size:clamp(32px,3.1vw,42px);letter-spacing:-1.55px;line-height:1.12;font-weight:655}
+h2{font-weight:635;font-size:18px;letter-spacing:-.45px}
+h3{font-size:15px;font-weight:640}
+.sub,.stamp,.foot,.muted,.search,.micro{color:var(--sub)}
+.sub{margin-top:7px;font-size:13px}
+.btn,.search,select{display:inline-flex;min-height:39px;background:white;border:1px solid #cfdce0;font-size:13px;font-weight:560;border-radius:8px;padding:0 13px}
+.btn:hover,select:hover{background:#f1fafa;border-color:#95b0b8}
+.btn.primary{background:#103b48;border-color:#103b48;color:white}
+.btn.primary:hover{background:#1a5561}
+select{padding:0 10px;max-width:100%}
+.tools{gap:8px;flex-wrap:wrap}
+.hero{display:grid;grid-template-columns:1.74fr 1fr;gap:18px;margin-bottom:22px}
+.card{background:var(--panel);border-radius:16px;border:1px solid var(--line);box-shadow:0 3px 12px #17485804;overflow:hidden}
+.plot{background:linear-gradient(112deg,#10333f,#123945);border:0;padding:22px 27px;color:white;min-width:0}
+.plot .eyebrow{color:#b8d8d9}
+.plot .legend{gap:15px;color:#dbebeb}
+.legend,.micro,.foot,.stamp{font-size:12px}
+.legend{flex-wrap:wrap;gap:16px}
+.legend span{display:inline-flex;gap:6px;align-items:center}
+.square{display:inline-block;width:9px;height:9px;border-radius:2.5px;background:var(--bg,gray);flex:none}
+.big{font-size:36px;line-height:1.2;font-weight:625;letter-spacing:-1px}
+.summary{margin:14px 0 8px;gap:14px;flex-wrap:wrap}
+#scoreNote{color:#c9e1e2;font-size:13px}
+#chart{height:139px;display:flex;gap:6px;position:relative;align-items:stretch}
+#chart:before{content:"";position:absolute;inset:6px 0 21px;background:repeating-linear-gradient(to top,#8dafbc30 0 1px,transparent 1px 25%);pointer-events:none}
+.scale{width:25px;display:flex;flex-direction:column;justify-content:space-between;font:11px var(--mono);color:#b4ccd0;padding-bottom:16px}
+.bars{display:flex;align-items:stretch;flex:1;gap:2px;min-width:0}
+.bar{display:flex;flex-direction:column;flex:1;gap:0;justify-content:flex-start;min-width:0;position:relative;border-radius:6px;opacity:.8}
+.bar:hover,.bar[aria-pressed=true]{opacity:1}
+.bar:hover{background:#ffffff0d}
+.bar:focus-visible{outline-color:var(--mint);outline-offset:0}
+.stack{display:flex;flex-direction:column;justify-content:flex-end;border-radius:4px;overflow:hidden;height:calc(100% - 27px);margin-top:6px;width:68%;max-width:35px}
+.bar[aria-pressed=true] .stack{outline:1.5px solid #e0fffa;outline-offset:3px}
+.bar span{width:100%}
+.bar small{white-space:nowrap;font-size:10px;margin-top:6px;line-height:15px;color:#deeef0}
+#hint{font-size:11px;color:#bad2d7;margin-top:8px;min-height:16px}
+.breakdown{display:flex;flex-direction:column;padding:21px 23px 12px}
+.breakdown .eyebrow{color:var(--sub)}
+.small-link{color:var(--accent);font-size:12px;font-weight:630}
+.small-link:hover{text-decoration:underline}
+.metrics{flex:1;display:flex;flex-direction:column;margin-top:8px}
+.metric{flex:1;width:100%;padding:10px 4px;border-top:1px solid #e6edef;gap:11px;text-align:left}
+.metric:first-child{border:0}
+.metric:hover{background:#f3f9fa}
+.metric b{font-size:24px;letter-spacing:-.5px;font-weight:630}
+.metric>span:nth-child(2){flex-grow:1}
+.metric strong{font-weight:620;font-size:14px;display:block;margin-bottom:1px}
+.metric small{color:var(--sub);display:block;font-size:12px}
+.metric>svg,.chev{color:#8198a2}
+.mark{width:36px;height:36px;display:grid;place-items:center;border-radius:10px;flex:none}
+.drift,.new,.reopened,.first,.open{color:#a83832;background:#ffebe7}
+.ongoing{color:#88401c;background:#fff0e7}
+.ok,.resolved{color:#0a6e59;background:#dcf5eb}
+.stale,.missing,.gap,.unverified,.unknown,.reused,.policy,.platform{color:#87530e;background:#fff0d6}
+.skip,.neutral{color:#586e7b;background:#eaf0f2}
+.tabs{gap:24px;min-height:57px;padding:0 24px;border-bottom:1px solid var(--line)}
+.tabs button{height:57px;font-size:14px;position:relative;font-weight:595;color:var(--sub)}
+.tabs button[aria-pressed=true]{color:var(--accent)}
+.tabs button[aria-pressed=true]:after{content:"";height:3px;background:var(--accent);position:absolute;bottom:0;left:0;right:0;border-radius:2px}
+.tabs span{padding:2px 7px;border-radius:6px;font:600 11px var(--mono);background:#eef3f4}
+.tabs [aria-pressed=true] span{background:#dbf3ec}
+.tabs .right{margin-left:auto;font-size:12px;color:var(--sub)}
+.filters{padding:16px 24px;gap:12px;flex-wrap:wrap}
+.search{min-height:36px;padding:0 10px}
+.search input{outline:none;min-width:0;width:175px;border:0;background:none;color:var(--ink);font-weight:400}
+.search:focus-within{border-color:#0b836f}
+.filters select{min-height:36px;font-size:12px}
+.scroll{overflow:auto}
+table{width:100%;text-align:left;border-collapse:collapse;white-space:nowrap}
+th{color:#56717d;font-size:10.5px;background:#f7f9fa;letter-spacing:.75px}
+td,th{padding:11px 10px;border-top:1px solid #e5edef}
+td:first-child,th:first-child{padding-left:24px}
+td:last-child,th:last-child{padding-right:24px;text-align:right}
+td{font-size:13px;height:58px}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:#f4fbfa}
+.host{font-weight:610;letter-spacing:-.14px;text-align:left}
+.host .os{color:#577380;flex-shrink:0}
+.pill{display:inline-flex;gap:6px;white-space:nowrap;padding:4px 9px;font-size:11px;font-weight:630;border-radius:6px}
+.pill .dot{width:6px;height:6px}
+.micro{font-size:11px}
+.strip{display:flex;gap:2px;width:clamp(84px,11vw,166px);height:17px}
+.block{height:100%;border-radius:2px;flex:1;min-width:0}
+.block.ok,.square.ok{background:#4cbfa3}
+.block.drift,.square.drift{background:#f5796e}
+.block.unknown,.square.unknown{background:#efb65f}
+.block.skip,.square.skip{background:#cedbdf}
+.block.future{background:#eaf0f1}
+#empty{padding:40px;text-align:center}
+.bottom{padding:16px 24px;border-top:1px solid var(--line);flex-wrap:wrap}
+.paging{gap:5px}
+.paging .btn{min-height:31px;padding:0 8px}
+.paging span{margin:0 7px}
+.foot{padding:16px 2px 36px}
+dialog{padding:0;margin:0 0 0 auto;width:min(530px,100%);max-width:100%;max-height:100dvh;height:100dvh;color:var(--ink);border:0;overflow:auto;box-shadow:-8px 0 40px #08242e20}
+dialog::backdrop{background:#08232f70}
+body:has(dialog[open]){overflow:hidden}
+.drawer{padding:25px 26px}
+.close{border:1px solid var(--line);height:32px;width:32px;border-radius:8px}
+.close:hover{background:var(--bg)}
+#title{font-size:25px;letter-spacing:-.85px;margin-top:10px;overflow-wrap:anywhere}
+.detailcard{margin:20px 0;padding:17px;border-radius:12px;background:#f1f6f7}
+.detailcard p{font-size:13px;margin-top:10px;color:#385967}
+.detailcard h3{margin-top:11px}
+.detailcard .strip{width:100%;height:23px;margin:15px 0 7px}
+.detailcard .tiny{font-size:11px;color:#476471}
+.detailcard .observation{border-top:1px solid #d9e6e9;padding-top:10px}
+.check{display:flex;justify-content:space-between;text-align:left;width:100%;padding:12px 8px;border-bottom:1px solid #e1e9eb;font-size:13px;gap:6px}
+.check:hover,.check.selected{background:#eef7f6}
+.check span:first-child{flex-grow:1}
+#checks{margin-top:10px}
+#drawerNote{margin-top:16px}
+#printStamp{display:none}
+#viewTitle{font-size:14px;font-weight:600}
+@media(max-width:1050px){
+ .hero{grid-template-columns:minmax(0,1.45fr) minmax(310px,1fr);gap:12px}
+ .plot{padding:20px}.breakdown{padding:20px 17px 10px}
+ .plot .legend{gap:9px;font-size:11px}.extra{display:none}
+ .metric small{font-size:11px}.mark{height:31px;width:31px}.stack{width:64%}
+ .filterTitle{display:none}.filters .tools{width:100%}
+}
+@media(max-width:850px){
+ .hero{grid-template-columns:1fr}
+ .metrics{display:grid;grid-template-columns:repeat(2,1fr);column-gap:20px}
+ .metric:nth-child(2){border:0}
+ .head{align-items:flex-start;flex-direction:column;margin-top:23px}
+ .tools{gap:7px}.tabs .right{display:none}
+ td,th{padding-inline:6px}.table-history{display:none}
+}
+@media(max-width:620px){
+ .wrap{width:93%}.brand span{display:none}.brand{font-size:16px}.trust{font-size:10px}
+ .head{margin:22px 0 17px}.head .tools{width:100%}
+ .sub{font-size:12px}
+ .btn{padding:0 9px;min-height:36px;font-size:12px}
+ .head select{min-width:0;flex:1;font-size:12px;min-height:36px}
+ .plot{padding:17px 15px}.plot>.between{align-items:flex-start;gap:9px;flex-direction:column}
+ .summary{margin:10px 0;gap:8px}.big{font-size:30px}#scoreNote{font-size:11px}
+ #chart{height:122px}.stack{width:62%;border-radius:2px}.bar small{font-size:9px}
+ .breakdown{padding:16px 15px 8px}.metrics{column-gap:10px}
+ .metric{gap:6px}.metric strong{font-size:12px}.metric small,.metric>svg{display:none}
+ .metric b{font-size:20px}.mark{height:24px;width:24px;border-radius:7px}.mark svg{width:15px}
+ .tabs{padding:0 14px;gap:20px;min-height:50px}.tabs button{font-size:13px;height:50px}
+ .filters{padding:13px}.search{width:100%}.search input{flex:1}.filters select{flex:1;min-width:0;width:0}
+ .mobile-hide{display:none}
+ .scroll{overflow:visible}
+ thead{display:none}
+ tbody,table{display:block}
+ tbody tr{display:grid;grid-template-columns:minmax(0,1fr) auto 16px;align-items:center;gap:4px 8px;border-top:1px solid var(--line);padding:15px}
+ td,td:first-child,td:last-child{padding:0;border:0;height:auto;font-size:12px}
+ td:first-child{grid-column:1;grid-row:1}
+ .host{overflow-wrap:anywhere;white-space:normal;font-size:13px;gap:7px}
+ td.control{grid-column:1/3;grid-row:2;white-space:normal;color:var(--sub);padding-left:23px}
+ td.tag{grid-column:2;grid-row:1}.pill{font-size:10px}
+ td:last-child{grid-column:3;grid-row:1/3}
+ .legend{font-size:11px;gap:10px}.bottom{padding:13px 15px}
+ .drawer{padding:20px}.hero{margin-bottom:15px}
+}
+@media print{
+ header,.tools,.bottom,.tabs,.head select,button.small-link,dialog,dialog[open]{display:none!important}
+ body,.wrap{width:100%;background:white;print-color-adjust:exact}
+ .head{margin-top:0}.hero{grid-template-columns:1fr 1fr}.plot{padding:13px}
+ .card,.scroll{overflow:visible}.extra,.table-history{display:none}
+ th,td{font-size:10px;padding:6px}.metric small{font-size:9px}
+ tr{break-inside:avoid}.plot .legend{font-size:9px}
+ #printStamp{display:block;font-size:11px}.head{margin:0 0 10px}.head h1{font-size:24px}.sub{display:none}
+ .filters{padding:6px 10px}.filterTitle{display:block}.hero{margin-bottom:12px}
+ .breakdown{padding:8px 12px}.metric{padding:2px 0}.metric strong{font-size:11px}
+ #chart{height:94px}.big{font-size:23px}.summary{margin:6px 0}.foot{display:none}
+ .metric b{font-size:17px}.mark{height:24px;width:24px}
+ th,td{height:auto;padding:5px}.pill{padding:1px 6px}.card{border-radius:6px}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap between">
+<div class="brand"><svg width="29" height="29" viewBox="0 0 34 34" fill="none" stroke="#62e2bb" stroke-width="2.2" stroke-linejoin="round"><path d="M3 10 17 3l14 7-14 7zM3 17l14 7 14-7M3 24l14 7 14-7"/></svg> ZTNA Edge <span>Audit history</span></div>
+<span class="trust" id="trust"></span>
+</div></header>
+<main class="wrap">
+<section class="between head">
+<div><h1>Fleet changes</h1><p class="sub" id="subtitle"></p><p id="printStamp"></p></div>
+<div class="tools"><select id="cycle" aria-label="Audit cycle in UTC"></select><button class="btn" id="print" aria-label="Print filtered report" title="Print filtered report"></button><button class="btn primary" id="export">Export CSV</button></div>
+</section>
+<noscript>Open this report in a browser with JavaScript enabled.</noscript>
+<div class="hero">
+<section class="card plot" aria-label="Server status by cycle">
+<div class="between">
+<h2 class="eyebrow">Policy history</h2>
+<div class="legend"><span><i class="square" style="--bg:var(--mint)"></i>In policy</span><span><i class="square" style="--bg:var(--red)"></i>Drift</span><span><i class="square" style="--bg:var(--amber)"></i>Incomplete</span></div>
+</div>
+<div class="flex summary"><strong id="score" class="big"></strong><span id="scoreNote"></span></div>
+<div id="chart"><div class="scale"><span id="max"></span><span id="half"></span><span>0</span></div><div class="bars" id="bars"></div></div>
+<div id="hint" aria-live="polite"></div>
+</section>
+<section class="card breakdown">
+<div class="between"><h2 class="eyebrow">Check outcomes</h2><button class="small-link" id="all">View all</button></div>
+<div class="metrics" id="metrics"></div>
+</section>
+</div>
+<section class="card" id="workspace" aria-label="Explore audit history">
+<div class="tabs"><button id="findings" aria-pressed="true">Findings <span id="findingTotal"></span></button><button id="servers" aria-pressed="false">Servers <span id="serverTotal"></span></button><div class="right" id="range"></div></div>
+<div class="between filters">
+<div class="filterTitle"><span id="viewTitle" aria-live="polite"></span></div>
+<div class="tools">
+<label class="search" id="searchbox"><input type="search" id="search" aria-label="Server or control" placeholder="Server or control"></label>
+<select id="filter" aria-label="Filter by status"></select>
+<select id="platform" aria-label="Filter by platform"><option value="all">All platforms</option><option value="ubuntu">Ubuntu</option><option value="windows">Windows</option></select>
+</div>
+</div>
+<div class="scroll"><table><thead><tr id="head"></tr></thead><tbody id="list"></tbody></table></div>
+<div id="empty" hidden>No results match this view. <button class="small-link" id="reset">Clear filters</button></div>
+<div class="between bottom"><div class="legend"><span><i class="square ok"></i>Pass</span><span><i class="square drift"></i>Drift</span><span><i class="square unknown"></i>Inconclusive</span><span><i class="square skip"></i>Unmanaged</span></div><div class="flex paging"><button class="btn" id="prev" aria-label="Previous page"></button><span class="stamp" id="page"></span><button class="btn" id="next" aria-label="Next page"></button></div></div>
+</section>
+<p class="foot" id="foot"></p>
+</main>
+<dialog id="detail" aria-labelledby="title"><div class="drawer">
+<div class="between"><span class="eyebrow muted">Server review</span><button id="close" aria-label="Close details" class="close"></button></div>
+<h2 id="title"></h2><p id="machine" class="sub"></p>
+<div id="feature" class="detailcard"></div>
+<h3>Controls at this audit</h3><div id="checks"></div>
+<p class="stamp" id="drawerNote"></p>
+</div></dialog>
+<script id="payload" type="application/json">__EDGE_DATA__</script>
+<script>
+__HISTORY_JS__
+</script>
+</body></html>

@@ -17,3 +17,8 @@ secrets/
 /reports/
 /inventory.json
 /audit-keys/
+*.history.json
+*.history.md
+*.history.html
+*.cycle.json
+/archive/

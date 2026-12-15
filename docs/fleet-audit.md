@@ -92,6 +92,10 @@ Only direct children named `*.audit.json` are scanned. Specify the output direct
 
 Known drift takes precedence over stale or incomplete data. Stale evidence retains its recorded checks and a stale flag. The default freshness limit is 24 hours. Use `--max-hours` to set 1 to 8,760 hours. The report clock and ages are fixed when you generate it. Rebuild to assess freshness later. Treat **every nonzero exit** as a failed gate.
 
+## Follow changes over time
+
+Add `--archive archive` to the fleet command to save a private cycle for comparison. After at least two collections, use [fleet change history](history.md) to inspect recurring findings, unverified fixes and changed controls.
+
 ## What each check covers
 
 | Check | Evidence | Limit |
