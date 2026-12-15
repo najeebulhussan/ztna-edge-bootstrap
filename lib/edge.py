@@ -62,7 +62,7 @@ def validate(config, live=False, peer=None):
     require(ssh["ubuntu_user"] != "root", "Use a non-root SSH account.")
     src = network(ssh["source"])
     require(src.prefixlen >= 24 and not (src.is_loopback or src.is_multicast or
-            src.is_link_local or src.is_unspecified or src.is_reserved),
+            src.is_link_local or src.network_address.is_unspecified or src.is_reserved),
             "SSH requires a management IPv4 /24 to /32.")
     if live:
         require(not any(src.overlaps(x) for x in EXAMPLES), "Replace the example SSH source.")
@@ -103,7 +103,9 @@ def validate(config, live=False, peer=None):
             require(int(item["service"].rsplit(":", 1)[1]) <= 65535, "Invalid service port.")
             if live:
                 require(not re.search(r"(^|\.)example\.(org|com|net)$", host) and
-                        cf["account_id"] != "a" * 32, "Replace example Cloudflare values.")
+                        cf["account_id"] != "a" * 32 and item["aud"] != "b" * 64 and
+                        cf["tunnel_id"] != "12345678-1234-4234-8234-123456789abc",
+                        "Replace example Cloudflare values.")
     return config
 
 
@@ -148,6 +150,7 @@ def desired_rules(cf):
 def merge(current, cf, owned):
     """Preserve all unrelated fields and order. Never silently claim a hostname."""
     require(isinstance(current, dict), "Unexpected tunnel configuration.")
+    require(isinstance(owned, dict), "Invalid tunnel ownership ledger.")
     out = copy.deepcopy(current)
     rules = out.setdefault("ingress", [])
     require(isinstance(rules, list) and all(isinstance(r, dict) for r in rules),
@@ -159,7 +162,8 @@ def merge(current, cf, owned):
     seen = {}
     for rule in rules[:-1]:
         name = rule.get("hostname")
-        require(isinstance(name, str) and name and "*" not in name,
+        require(isinstance(name, str) and name and "*" not in name and
+                isinstance(rule.get("service"), str) and rule["service"],
                 "Review wildcard or unscoped ingress before syncing.")
         seen.setdefault(name.lower().rstrip("."), []).append(rule)
     for want in desired_rules(cf):
@@ -176,7 +180,8 @@ def merge(current, cf, owned):
         require(isinstance(access, dict), f"Unmanaged hostname conflict for {name}.")
         actual = {"hostname": old["hostname"], "service": old.get("service"),
                   "originRequest": {"access": {k: access.get(k) for k in ("required", "teamName", "audTag")}}}
-        require(actual == want or actual == owned.get(name), f"Unmanaged hostname or drift for {name}.")
+        require(isinstance(access.get("required"), bool) and
+                (actual == want or actual == owned.get(name)), f"Unmanaged hostname or drift for {name}.")
         old["service"] = want["service"]
         access.update(want["originRequest"]["access"])
     return out
@@ -259,6 +264,12 @@ def sync(cf, api, state, preview=False):
     target = merge(current, cf, owned)
     changed = target != current
     if preview:
+        for item in cf["ingress"]:
+            name = item["hostname"]
+            existing = next((row for row in current.get("ingress", []) if row.get("hostname") == name), None)
+            updated = next(row for row in target["ingress"] if row.get("hostname") == name)
+            action = "add" if existing is None else ("keep" if existing == updated else "update")
+            print(f"REMOTE {action:6} {name} -> {item['service']}")
         print("REMOTE Ingress update needed" if changed else "REMOTE Ingress already matches")
         return
     token = api.request("token")

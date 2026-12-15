@@ -198,8 +198,8 @@ class Reconcile(unittest.TestCase):
         self.assertEqual(self.api.puts, 1)
 
     def test_refuse_shadowing_and_takeover(self):
-        for row in [{"hostname": "*.example.com"}, {"path": "^/private"},
-                    {"hostname": "grafana.example.com"}, {"service": "http://127.0.0.1:9000"}]:
+        for row in [{"hostname": "*.example.com", "service": "http_status:404"}, {"path": "^/private"},
+                    {"hostname": "grafana.example.com", "service": "http://localhost:99"}, {"service": "http://127.0.0.1:9000"}]:
             self.api.remote["ingress"] = [row]
             with self.subTest(row=row), self.assertRaises(edge.PolicyError):
                 self.sync()
@@ -218,6 +218,30 @@ class Reconcile(unittest.TestCase):
                 self.sync()
         self.assertFalse(self.staged.exists())
         self.assertTrue(self.backup.exists())
+
+    def test_multiple_hosts_and_no_implicit_deletion(self):
+        first = self.cfg["ingress"][0]
+        self.cfg["ingress"].append(dict(first, hostname="second.example.com", aud="c"*64))
+        self.sync()
+        self.cfg["ingress"].pop(0)
+        self.sync()
+        self.assertEqual(self.api.puts, 1)
+        self.assertEqual([row.get("hostname") for row in self.api.remote["ingress"]],
+                         ["other.example.com", "grafana.example.com", "second.example.com", None])
+
+    def test_api_defaults_preserve_order_and_types(self):
+        self.assertTrue(edge.includes({"ingress": [dict(edge.DENY, originRequest={})]},
+                                      {"ingress": [edge.DENY]}))
+        self.assertFalse(edge.includes([1, 2], [2, 1]))
+        self.assertFalse(edge.includes({"required": 1}, {"required": True}))
+
+    def test_unrelated_host_loss_detected(self):
+        wanted = edge.merge(self.api.remote, self.cfg, {})
+        wanted["ingress"].pop(0)
+        with patch.object(self.api, "read", side_effect=[self.api.remote, self.api.remote, wanted]):
+            with self.assertRaises(edge.PolicyError):
+                self.sync()
+        self.assertFalse(self.staged.exists())
 
     def test_invalid_token_fails_before_put(self):
         self.api.token = "bad"

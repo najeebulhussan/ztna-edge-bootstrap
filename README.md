@@ -17,6 +17,8 @@ flowchart TB
   D -->|"Loopback"| W["Web app or Docker port"]
 ```
 
+[Deployment and recovery](docs/deployment.md) · [Security](SECURITY.md) · [Test runs](https://github.com/najeebulhussan/ztna-edge-bootstrap/actions)
+
 ## Try the preview
 
 Clone this repository and run either command from its root. Preview uses Python 3.10+ with the standard library. It works without administrator rights, credentials or connectivity.
@@ -40,7 +42,7 @@ ROUTE  grafana.example.com -> http://127.0.0.1:3000 | Access JWT required
 OTHER  http_status:404 | preserve unrelated rules | DNS unchanged
 ```
 
-[Basic profile](examples/edge.json) enrolls in Tailscale without advertising routes. [Gateway profile](examples/gateway.json) demonstrates both routing options and a protected web application. Example addresses and credentials are placeholders. Apply rejects the example SSH networks.
+[Basic profile](examples/edge.json) enrolls in Tailscale without advertising routes. [Gateway profile](examples/gateway.json) demonstrates both routing options and a protected web application. Example addresses, IDs and audience tags are placeholders. Apply rejects the example SSH networks.
 
 ## Platform support
 
@@ -55,7 +57,7 @@ OTHER  http_status:404 | preserve unrelated rules | DNS unchanged
 
 ## Apply to a fresh host
 
-**Keep a recovery console open.** Verify the management address as seen by the server. Use a working SSH public key. The Windows profile replaces the SSH configuration and may restart SSH. Start on a disposable VM with a snapshot.
+Read the [deployment guide](docs/deployment.md) before applying. **Keep a recovery console open.** Verify the management address as seen by the server. Use a working SSH public key. The Windows profile replaces the SSH configuration and may restart SSH. Start on a disposable VM with a snapshot.
 
 1. Copy an example to `edge.json`. Replace the SSH source, Ubuntu account and any enabled integration settings. Set an unused integration to `null`.
 2. Prepare credentials outside the repository. Use a dedicated remotely managed tunnel with a Cloudflare Access application and a matching audience for each hostname.

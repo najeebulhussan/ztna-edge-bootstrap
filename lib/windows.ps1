@@ -104,11 +104,12 @@ function Install-Engine {
     Start-AtBoot docker
 }
 
-function Set-SecureShell {
-    $Capability = 'OpenSSH.Server~~~~0.0.1.0'
-    if ((Get-WindowsCapability -Online -Name $Capability).State -ne 'Installed') {
-        $Result = Add-WindowsCapability -Online -Name $Capability
-        if ($Result.RestartNeeded) { throw 'Restart and apply again to finish OpenSSH installation.' }
+function Set-SecureShell([string]$Source) {
+    foreach ($Capability in @('OpenSSH.Client~~~~0.0.1.0','OpenSSH.Server~~~~0.0.1.0')) {
+        if ((Get-WindowsCapability -Online -Name $Capability).State -ne 'Installed') {
+            $Result = Add-WindowsCapability -Online -Name $Capability
+            if ($Result.RestartNeeded) { throw 'Restart and apply again to finish OpenSSH installation.' }
+        }
     }
     $Bin = "$env:WINDIR\System32\OpenSSH"
     Set-PrivateAcl $AdminKeys
@@ -120,6 +121,7 @@ function Set-SecureShell {
     $Candidate = "$Root\lib\sshd-windows.conf"
     & "$Bin\sshd.exe" -t -f $Candidate
     if ($LASTEXITCODE -ne 0) { throw 'Candidate SSH configuration is invalid.' }
+    Set-EdgeFirewall $Source
     $Existing = Test-Path $Target
     if ($Existing -and (Get-FileHash $Target).Hash -eq (Get-FileHash $Candidate).Hash) {
         Start-AtBoot sshd
@@ -211,15 +213,14 @@ function Set-Mesh($Policy) {
 }
 
 function Set-Tunnel {
-    if (Get-Service cloudflared -ErrorAction SilentlyContinue) { throw 'Review the existing cloudflared service first.' }
     $Exe = "$State\cloudflared.exe"
     $Url = 'https://github.com/cloudflare/cloudflared/releases/download/2026.12.0/cloudflared-windows-amd64.exe'
     $Digest = 'd0e5ea55d46d0d28e5b55029f5a960b08751594634eb75e43652aeeb0082bcba'
-    Save-VerifiedFile $Url $Exe $Digest
-    $Name = 'ZTNA-Cloudflared'
+    $Name = 'Cloudflared'
     $Command = '"{0}" tunnel --no-autoupdate run --token-file "{1}\tunnel.token"' -f $Exe,$State
     $Existing = Get-CimInstance Win32_Service -Filter "Name='$Name'"
     if ($Existing -and $Existing.PathName -ne $Command) { throw 'Tunnel service path drift. Review before applying.' }
+    Save-VerifiedFile $Url $Exe $Digest
     Invoke-Policy sync
     if (Test-Path "$State\tunnel.next") {
         New-Item "$State\restart-needed" -ItemType File -Force | Out-Null

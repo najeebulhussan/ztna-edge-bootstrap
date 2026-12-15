@@ -53,8 +53,7 @@ try {
     $AdminKeys = "$env:ProgramData\ssh\administrators_authorized_keys"
     if (!(Test-Path $AdminKeys -PathType Leaf)) { throw "Provide $AdminKeys first." }
     Install-Engine
-    Set-SecureShell
-    Set-EdgeFirewall $Settings.source
+    Set-SecureShell $Settings.source
     if ($Settings.mesh) { Set-Mesh $Settings }
     if ($Settings.tunnel) { Set-Tunnel }
     Write-Host 'DONE   Test a second SSH session and check service health before sign-out.'
