@@ -34,3 +34,6 @@ jobs:
         if: runner.os == 'Windows'
         shell: powershell
         run: .\tests\windows.ps1
+      - name: Exercise the synthetic fleet dashboard in headless Chrome
+        if: runner.os == 'Linux'
+        run: python tests/report_browser.py

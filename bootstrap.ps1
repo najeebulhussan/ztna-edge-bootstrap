@@ -5,6 +5,11 @@ param(
     [Parameter(ParameterSetName='Plan')][switch]$Plan,
     [Parameter(Mandatory,ParameterSetName='Prepare')][switch]$Prepare,
     [Parameter(Mandatory,ParameterSetName='Check')][switch]$CheckCloud,
+    [Parameter(Mandatory,ParameterSetName='Audit')][switch]$Audit,
+    [Parameter(Mandatory,ParameterSetName='Audit')][string]$Node,
+    [Parameter(ParameterSetName='Audit')][string]$OutFile,
+    [Parameter(ParameterSetName='Audit')][string]$SignKey,
+    [Parameter(ParameterSetName='Audit')][switch]$Remote,
     [Parameter(Mandatory,ParameterSetName='Apply')][switch]$Apply,
     [Parameter(ParameterSetName='Apply')][switch]$ConsoleReady
 )
@@ -31,6 +36,15 @@ if ($Apply -and !$ConsoleReady) { throw 'Verify SSH keys and recovery access, th
 Assert-Server
 $State = "$env:ProgramFiles\ZTNA-Edge"
 $Python = "$State\python\python.exe"
+if ($Audit) {
+    if (!(Test-Path $Python)) { throw 'Run -Prepare first.' }
+    $AuditArgs = @('-I', '-B', "$Root\audit.py", 'collect', '--config', $Config, '--node', $Node)
+    if ($OutFile) { $AuditArgs += @('--out', $OutFile) }
+    if ($SignKey) { $AuditArgs += @('--sign-key', $SignKey) }
+    if ($Remote) { $AuditArgs += '--remote' }
+    & $Python @AuditArgs
+    exit $LASTEXITCODE
+}
 if ($CheckCloud) {
     if (!(Test-Path $Python)) { throw 'Run -Prepare first.' }
     Invoke-Policy check

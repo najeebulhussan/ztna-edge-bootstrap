@@ -292,6 +292,15 @@ def sync(cf, api, state, preview=False):
     print("REMOTE Ingress updated" if changed else "REMOTE Ingress already matches")
 
 
+def api_client(cf, state):
+    secret = state / "cf-api.token"
+    if os.name != "nt":
+        for path in (state, secret):
+            require(not path.is_symlink() and path.stat().st_uid == os.geteuid() and
+                    not stat.S_IMODE(path.stat().st_mode) & 0o077, "Unsafe state/token permissions.")
+    return Cloudflare(cf, secret.read_text(encoding="ascii").strip())
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=["plan", "settings", "check", "sync"])
@@ -310,12 +319,7 @@ def main():
         state = args.state
         cf = config["cloudflare"]
         require(state and state.is_dir() and cf, "Configure a tunnel and private state directory.")
-        secret = state / "cf-api.token"
-        if os.name != "nt":
-            for path in (state, secret):
-                require(not path.is_symlink() and path.stat().st_uid == os.geteuid() and
-                        not stat.S_IMODE(path.stat().st_mode) & 0o077, "Unsafe state/token permissions.")
-        api = Cloudflare(cf, secret.read_text(encoding="ascii").strip())
+        api = api_client(cf, state)
         sync(cf, api, state, preview=args.action == "check")
 
 

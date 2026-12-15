@@ -17,3 +17,9 @@ Use GitHub private vulnerability reporting if enabled. Otherwise, open a minimal
 - Remote reconciliation has no distributed lock. Use a dedicated tunnel and one writer. All of its configured origins run on this connector. An existing remote origin may reach services that were never listed in local JSON.
 
 Read the [deployment and recovery guide](docs/deployment.md) for controls, operational limits and recovery steps.
+
+## Fleet evidence
+
+Trust the inventory and the reporting workstation separately from incoming snapshots. Require a distinct private key per server with `--keys` when consuming reports from other machines. The default unsigned mode is for trusted local inputs. HMAC does not protect against a compromised endpoint or replay within the age limit. Prefer short-lived snapshots, a protected upload path and one empty incoming directory per reporting cycle.
+
+Keep exported HTML, CSV and JSON files private. Reports contain operational metadata even though command output, service command lines, account IDs, IP addresses, hostnames from Cloudflare and API keys are excluded from the generated schema. Use pseudonymous node IDs. See [fleet audit limitations](docs/fleet-audit.md#what-each-check-covers).

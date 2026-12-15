@@ -11,7 +11,13 @@ source "$ROOT/lib/ubuntu.sh"
 
 usage() {
     echo 'Usage: bash bootstrap.sh [--plan | --check-cloud | --apply --console-ready] [--config FILE]'
+    echo '       bash bootstrap.sh --audit --node ID --config FILE [--out FILE.audit.json] [--remote] [--sign-key FILE]'
 }
+
+if [[ ${1-} == --audit ]]; then
+    shift
+    exec python3 -I -B "$ROOT/audit.py" collect "$@"
+fi
 
 mode=plan
 ack=no

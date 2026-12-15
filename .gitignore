@@ -11,3 +11,9 @@ __pycache__/
 /edge.json
 state/
 secrets/
+*.audit.json
+*.fleet.json
+*.fleet.html
+/reports/
+/inventory.json
+/audit-keys/

@@ -2,7 +2,7 @@
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 $Root = Split-Path $PSScriptRoot
-foreach ($File in @('bootstrap.ps1', 'lib\windows.ps1')) {
+foreach ($File in @('bootstrap.ps1', 'lib\windows.ps1','lib\inspect.ps1')) {
     $Problems = $null
     [void][Management.Automation.Language.Parser]::ParseFile((Join-Path $Root $File), [ref]$null, [ref]$Problems)
     if ($Problems) { throw ($Problems | Out-String) }
@@ -44,3 +44,18 @@ if ($script:Created -ne 1 -or $script:Updated -ne 1 -or $script:Subnet -ne '10.0
     throw 'Windows Firewall reconciliation failed.'
 }
 Write-Host 'PASS   Windows PowerShell parser, preview, apply guard and mock firewall'
+
+# Exercise the actual read-only collector against synthetic Windows objects.
+function Get-Service($Name) { [pscustomobject]@{Status='Running'} }
+function Get-NetFirewallProfile($PolicyStore) {
+    1..3 | ForEach-Object { [pscustomobject]@{Enabled='True'; DefaultInboundAction='Block'} }
+}
+function Get-NetFirewallRule($PolicyStore,$Direction,$Action,$Enabled) {
+    [pscustomobject]@{Name='ZTNA-Edge-SSH'; Profile='Any'}
+}
+function Get-NetFirewallPortFilter { [pscustomobject]@{Protocol='TCP'; LocalPort=22} }
+function Get-NetFirewallAddressFilter { [pscustomobject]@{RemoteAddress=@('10.0.0.2/32')} }
+$Report = & "$Root\lib\inspect.ps1" | ConvertFrom-Json
+if (!$Report.services.docker -or !$Report.firewall.baseline -or !$Report.firewall.rule -or
+    $Report.firewall.addresses[0] -ne '10.0.0.2/32') { throw 'Unexpected Windows audit result.' }
+Write-Host 'PASS   Windows audit collector with synthetic services and firewall objects'

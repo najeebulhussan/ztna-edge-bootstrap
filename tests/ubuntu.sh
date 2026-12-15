@@ -55,3 +55,12 @@ configure_mesh
 [[ $(grep -c 'set --advertise-routes= --advertise-exit-node=false' "$work/ts") == 2 ]]
 if grep -q 'auth-key' "$work/ts"; then exit 1; fi
 echo 'PASS   Bash, OpenSSH, mock UFW and mock Tailscale'
+./bootstrap.sh --audit --help > "$work/audit-help"
+grep -q -- '--sign-key' "$work/audit-help"
+python3 - "$work/effective" "10.1.2.3/32" <<'PY'
+import sys
+sys.path.insert(0, "lib")
+import probes
+with open(sys.argv[1], encoding="utf-8") as source:
+    assert probes.linux_ssh(source.read(), sys.argv[2]) == "ok"
+PY

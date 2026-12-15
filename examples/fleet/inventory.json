@@ -1,0 +1,4 @@
+{
+  "branch-01": {"platform": "ubuntu", "config": "branch-01.json"},
+  "branch-02": {"platform": "windows", "config": "branch-02.json"}
+}

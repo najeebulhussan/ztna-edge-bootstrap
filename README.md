@@ -17,7 +17,7 @@ flowchart TB
   D -->|"Loopback"| W["Web app or Docker port"]
 ```
 
-[Deployment and recovery](docs/deployment.md) · [Security](SECURITY.md) · [Test runs](https://github.com/najeebulhussan/ztna-edge-bootstrap/actions)
+[Fleet audit](docs/fleet-audit.md) · [Deployment and recovery](docs/deployment.md) · [Security](SECURITY.md) · [Test runs](https://github.com/najeebulhussan/ztna-edge-bootstrap/actions)
 
 ## Try the preview
 
@@ -43,6 +43,18 @@ OTHER  http_status:404 | preserve unrelated rules | DNS unchanged
 ```
 
 [Basic profile](examples/edge.json) enrolls in Tailscale without advertising routes. [Gateway profile](examples/gateway.json) demonstrates both routing options and a protected web application. Example addresses, IDs and audience tags are placeholders. Apply rejects the example SSH networks.
+
+## Find drift across a fleet
+
+Run the synthetic demo to try the **offline fleet dashboard** without credentials or a server. Open the resulting HTML file to filter exceptions, inspect the eight checks per host and export a CSV.
+
+```bash
+python3 -IB audit.py demo --html demo.fleet.html
+```
+
+For real hosts, use `./bootstrap.sh --audit` or `.\bootstrap.ps1 -Audit`. Each host compares its settings with the policy and can sign the snapshot with its own HMAC key. The reporting workstation checks each snapshot against the approved inventory and policy fingerprint. Missing hosts, stale reports and unknown results block a passing exit code.
+
+[Collect snapshots and run the fleet gate](docs/fleet-audit.md) · [Example inventory](examples/fleet/inventory.json)
 
 ## Platform support
 
